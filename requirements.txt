@@ -1,0 +1,12 @@
+tensorflow>=2.15
+numpy
+matplotlib
+scikit-learn
+Pillow
+seaborn
+flask
+flask-cors
+xgboost
+datasets
+joblib
+pandas

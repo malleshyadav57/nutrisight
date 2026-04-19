@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Detection of Malnutrition in Children Through Visual Diagnosis of Pediatric Images Using Deep Learning
+    </title>
+    <meta name="description"
+        content="Deep learning-based clinical decision support for non-invasive, visual detection of pediatric malnutrition." />
+    <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+
+    <div class="bg-orb bg-orb-1"></div>
+    <div class="bg-orb bg-orb-2"></div>
+    <div class="bg-orb bg-orb-3"></div>
+
+    <!-- ═══════════ AUTH ═══════════ -->
+    <div id="authPage">
+        <div class="auth-container">
+            <div class="auth-brand">
+                <div class="auth-logo-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M9.75 3.104v5.714a2.25 2.25 0 01-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 014.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19.8 15.3" />
+                    </svg>
+                </div>
+                <div class="auth-brand-text">
+                    <div class="auth-brand-title">NutriSight AI</div>
+                    <div class="auth-brand-subtitle">Pediatric Malnutrition Detection Platform</div>
+                </div>
+            </div>
+            <div class="auth-project-title">Detection of Malnutrition in Children Through Visual Diagnosis of Pediatric
+                Images Using Deep Learning</div>
+            <div class="auth-tabs">
+                <button class="auth-tab active" id="loginTab" onclick="switchAuthTab('login')">Sign In</button>
+                <button class="auth-tab" id="registerTab" onclick="switchAuthTab('register')">Register</button>
+            </div>
+            <!-- Login -->
+            <div class="auth-form" id="loginForm">
+                <div class="auth-section-title">Welcome back</div>
+                <div class="auth-section-sub">Sign in to access the platform</div>
+                <div class="form-group">
+                    <label class="form-label">Email Address</label>
+                    <div class="input-wrap">
+                        <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="1.8">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
+                        </svg>
+                        <input type="email" id="loginEmail" class="form-input" placeholder="your@institution.edu" />
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <div class="input-wrap">
+                        <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="1.8">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+                        </svg>
+                        <input type="password" id="loginPassword" class="form-input" placeholder="Password" />
+                    </div>
+                </div>
+                <div id="loginError" class="auth-error" style="display:none;"></div>
+                <button class="btn-auth" onclick="handleLogin()">Sign In</button>
+                <div class="auth-switch">No account? <a href="#" onclick="switchAuthTab('register')">Register</a></div>
+            </div>
+            <!-- Register -->
+            <div class="auth-form" id="registerForm" style="display:none;">
+                <div class="auth-section-title">Create Account</div>
+                <div class="auth-section-sub">Register to access the platform</div>
+                <div class="form-group">
+                    <label class="form-label">Full Name</label>
+                    <div class="input-wrap"><svg class="input-icon" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="1.8">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+                        </svg><input type="text" id="regName" class="form-input"
+                            placeholder="Dr. / Mr. / Ms. Full Name" /></div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Designation</label>
+                    <div class="input-wrap"><svg class="input-icon" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="1.8">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M20.25 14.15v4.25c0 1.094-.787 2.036-1.872 2.18-2.087.277-4.216.42-6.378.42s-4.291-.143-6.378-.42c-1.085-.144-1.872-1.086-1.872-2.18v-4.25m16.5 0a2.18 2.18 0 00.75-1.661V8.706c0-1.081-.768-2.015-1.837-2.175a48.114 48.114 0 00-3.413-.387m4.5 8.006c-.194.165-.42.295-.673.38A23.978 23.978 0 0112 15.75c-2.648 0-5.195-.429-7.577-1.22a2.016 2.016 0 01-.673-.38m0 0A2.18 2.18 0 013 12.489V8.706c0-1.081.768-2.015 1.837-2.175a48.111 48.111 0 013.413-.387m7.5 0V5.25A2.25 2.25 0 0013.5 3h-3a2.25 2.25 0 00-2.25 2.25v.894m7.5 0a48.667 48.667 0 00-7.5 0" />
+                        </svg><input type="text" id="regRole" class="form-input"
+                            placeholder="Pediatrician / Clinician" /></div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <div class="input-wrap"><svg class="input-icon" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="1.8">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
+                        </svg><input type="email" id="regEmail" class="form-input" placeholder="your@institution.edu" />
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <div class="input-wrap"><svg class="input-icon" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="1.8">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+                        </svg><input type="password" id="regPassword" class="form-input"
+                            placeholder="Min. 8 characters" /></div>
+                </div>
+                <div id="registerError" class="auth-error" style="display:none;"></div>
+                <div id="registerSuccess" class="auth-success" style="display:none;"></div>
+                <button class="btn-auth" onclick="handleRegister()">Create Account</button>
+                <div class="auth-switch">Already registered? <a href="#" onclick="switchAuthTab('login')">Sign in</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════ APP ═══════════ -->
+    <div id="app" style="display:none;">
+
+        <nav class="sidebar">
+            <div class="sidebar-logo">
+                <div class="sidebar-logo-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M9.75 3.104v5.714a2.25 2.25 0 01-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 014.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19.8 15.3" />
+                    </svg>
+                </div>
+                <div>
+                    <div class="sidebar-brand">NutriSight AI</div>
+                    <div class="sidebar-brand-sub">Clinical Platform</div>
+                </div>
+            </div>
+
+            <div class="sidebar-section-label">Overview</div>
+            <div class="nav-item active" data-target="dashboard">
+                <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" />
+                </svg>
+                <span>Dashboard</span>
+            </div>
+
+            <div class="sidebar-section-label">Diagnostics</div>
+            <div class="nav-item" data-target="diagnostic">
+                <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z" />
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0zM18.75 10.5h.008v.008h-.008V10.5z" />
+                </svg>
+                <span>Diagnostic Screening</span>
+            </div>
+            <div class="nav-item" data-target="xai">
+                <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+                <span>XAI Heatmaps</span>
+            </div>
+
+            <div class="sidebar-section-label">Patient Care</div>
+            <div class="nav-item" data-target="coach">
+                <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M20.25 8.511c.884.284 1.5 1.128 1.5 2.097v4.286c0 1.136-.847 2.1-1.98 2.193-.34.027-.68.052-1.02.072v3.091l-3-3c-1.354 0-2.694-.055-4.02-.163a2.115 2.115 0 01-.825-.242m9.345-8.334a2.126 2.126 0 00-.476-.095 48.64 48.64 0 00-8.048 0c-1.131.094-1.976 1.057-1.976 2.192v4.286c0 .837.46 1.58 1.155 1.951m9.345-8.334V6.637c0-1.621-1.152-3.026-2.76-3.235A48.455 48.455 0 0011.25 3c-2.115 0-4.198.137-6.24.402-1.608.209-2.76 1.614-2.76 3.235v6.226c0 1.621 1.152 3.026 2.76 3.235.577.075 1.157.14 1.74.194V21l4.155-4.155" />
+                </svg>
+                <span>Medical Assistant (RAG)</span>
+            </div>
+            <div class="nav-item" data-target="records">
+                <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
+                </svg>
+                <span>Patient Records</span>
+            </div>
+            <div class="nav-item" data-target="referral">
+                <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
+                </svg>
+                <span>Referral Network</span>
+            </div>
+
+            <div class="sidebar-bottom">
+                <div class="user-profile-mini">
+                    <div class="user-avatar-sm" id="sidebarAvatar">U</div>
+                    <div class="user-info-sm">
+                        <div class="user-name-sm" id="sidebarName">User</div>
+                        <div class="user-role-sm" id="sidebarRole">Clinician</div>
+                    </div>
+                </div>
+                <button class="btn-logout" onclick="handleLogout()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="14"
+                        height="14">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75" />
+                    </svg>
+                    Sign Out
+                </button>
+            </div>
+        </nav>
+
+        <main class="main-content">
+
+            <!-- ─── DASHBOARD ─── -->
+            <div class="page-section active" id="sec-dashboard">
+                <div class="page-header">
+                    <div>
+                        <div class="page-title">Dashboard</div>
+                        <div class="page-subtitle" id="dashboardGreeting"></div>
+                    </div>
+                    <div class="header-actions">
+                        <div class="live-indicator"><span class="live-dot"></span><span class="live-label">Live</span>
+                        </div>
+                        <div class="avatar" id="headerAvatar">U</div>
+                    </div>
+                </div>
+                <div class="project-banner">
+                    <div class="project-banner-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="1.5" width="26" height="26">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M9.75 3.104v5.714a2.25 2.25 0 01-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 014.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19.8 15.3" />
+                        </svg></div>
+                    <div class="project-banner-text">
+                        <div class="project-banner-title">Detection of Malnutrition in Children Through Visual Diagnosis
+                            of Pediatric Images Using Deep Learning</div>
+                        <div class="project-banner-sub">EfficientNetV2S · WHO Z-Score · Grad-CAM · HL7 FHIR R4</div>
+                    </div>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-card-glow" style="background:var(--teal)"></div>
+                        <div class="stat-card-icon c-teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="1.8" width="20" height="20">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z" />
+                            </svg></div>
+                        <div class="stat-card-value" id="sc1">0</div>
+                        <div class="stat-card-label">Scans Today</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-card-glow" style="background:var(--rose)"></div>
+                        <div class="stat-card-icon c-rose"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="1.8" width="20" height="20">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+                            </svg></div>
+                        <div class="stat-card-value" id="sc2">0</div>
+                        <div class="stat-card-label">Critical Cases</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-card-glow" style="background:var(--emerald)"></div>
+                        <div class="stat-card-icon c-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="1.8" width="20" height="20">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z" />
+                            </svg></div>
+                        <div class="stat-card-value" id="sc3">0</div>
+                        <div class="stat-card-label">Patients Assessed</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-card-glow" style="background:var(--amber)"></div>
+                        <div class="stat-card-icon c-amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="1.8" width="20" height="20">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
+                            </svg></div>
+                        <div class="stat-card-value" id="sc4">0</div>
+                        <div class="stat-card-label">Referrals Issued</div>
+                    </div>
+                </div>
+                <div class="grid-2">
+                    <div class="card">
+                        <div class="card-header-row">
+                            <div class="card-title">Malnutrition Distribution</div><span class="tag tag-teal">WHO
+                                Data</span>
+                        </div>
+                        <div id="chart-bars"></div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header-row">
+                            <div class="card-title">Recent Activity</div>
+                        </div>
+                        <div id="recent-activity">
+                            <div class="empty-state">No activity yet.</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="divider"></div>
+                <div class="grid-2" style="margin-top:1.5rem;">
+                    <div class="card">
+                        <div class="card-header-row">
+                            <div class="card-title">Model Performance</div><span
+                                class="tag tag-violet">EfficientNetV2S</span>
+                        </div>
+                        <div id="model-metrics"></div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header-row">
+                            <div class="card-title">SDG Alignment</div>
+                        </div>
+                        <div id="sdg-cards"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ─── UNIFIED DIAGNOSTIC SCREENING ─── -->
+            <div class="page-section" id="sec-diagnostic">
+                <div class="page-header">
+                    <div>
+                        <div class="page-title">Diagnostic Screening</div>
+                        <div class="page-subtitle">Enter patient details, upload image, and run AI analysis</div>
+                    </div>
+                    <div class="header-actions">
+                        <span class="tag tag-teal">EfficientNetV2S</span>
+                        <span class="tag tag-violet">Tabular AI</span>
+                    </div>
+                </div>
+
+                <div class="diag-unified-grid">
+                    <!-- LEFT: Input Panel -->
+                    <div class="diag-input-col">
+
+                        <!-- Patient Details -->
+                        <div class="card" style="padding:0;overflow:hidden;margin-bottom:1.2rem;">
+                            <div class="card-panel-header">
+                                <div class="card-panel-title">Patient Details</div>
+                            </div>
+                            <div style="padding:1.2rem;">
+                                <div class="assess-form-grid">
+                                    <div class="form-group">
+                                        <label class="form-label">Patient Name</label>
+                                        <div class="input-wrap"><svg class="input-icon" viewBox="0 0 24 24" fill="none"
+                                                stroke="currentColor" stroke-width="1.8">
+                                                <path stroke-linecap="round" stroke-linejoin="round"
+                                                    d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+                                            </svg><input type="text" id="pa_name" class="form-input"
+                                                placeholder="Full Name" /></div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Age (Months)</label>
+                                        <div class="input-wrap"><svg class="input-icon" viewBox="0 0 24 24" fill="none"
+                                                stroke="currentColor" stroke-width="1.8">
+                                                <path stroke-linecap="round" stroke-linejoin="round"
+                                                    d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
+                                            </svg><input type="number" id="pa_age" class="form-input"
+                                                placeholder="e.g. 24" min="1" max="60" /></div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Sex</label>
+                                        <div class="input-wrap"><svg class="input-icon" viewBox="0 0 24 24" fill="none"
+                                                stroke="currentColor" stroke-width="1.8">
+                                                <path stroke-linecap="round" stroke-linejoin="round"
+                                                    d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+                                            </svg><select id="pa_sex" class="form-input form-select">
+                                                <option value="M">Male</option>
+                                                <option value="F">Female</option>
+                                            </select></div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Weight (kg)</label>
+                                        <div class="input-wrap"><svg class="input-icon" viewBox="0 0 24 24" fill="none"
+                                                stroke="currentColor" stroke-width="1.8">
+                                                <path stroke-linecap="round" stroke-linejoin="round"
+                                                    d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
+                                            </svg><input type="number" id="pa_weight" class="form-input"
+                                                placeholder="e.g. 9.5" step="0.1" min="1" max="30" /></div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Height (cm)</label>
+                                        <div class="input-wrap"><svg class="input-icon" viewBox="0 0 24 24" fill="none"
+                                                stroke="currentColor" stroke-width="1.8">
+                                                <path stroke-linecap="round" stroke-linejoin="round"
+                                                    d="M3.75 3.75v4.5m0-4.5h4.5m-4.5 0L9 9M3.75 20.25v-4.5m0 4.5h4.5m-4.5 0L9 15M20.25 3.75h-4.5m4.5 0v4.5m0-4.5L15 9m5.25 11.25h-4.5m4.5 0v-4.5m0 4.5L15 15" />
+                                            </svg><input type="number" id="pa_height" class="form-input"
+                                                placeholder="e.g. 83.0" step="0.1" min="40" max="130" /></div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Location</label>
+                                        <div class="input-wrap"><svg class="input-icon" viewBox="0 0 24 24" fill="none"
+                                                stroke="currentColor" stroke-width="1.8">
+                                                <path stroke-linecap="round" stroke-linejoin="round"
+                                                    d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
+                                                <path stroke-linecap="round" stroke-linejoin="round"
+                                                    d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
+                                            </svg><input type="text" id="pa_location" class="form-input"
+                                                placeholder="Village / District" /></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Image Upload -->
+                        <div class="card" style="padding:0;overflow:hidden;">
+                            <div class="card-panel-header">
+                                <div class="card-panel-title">Patient Image</div>
+                                <div class="card-panel-sub">PNG / JPG — Max 10 MB</div>
+                            </div>
+                            <div style="padding:1.2rem;">
+                                <div class="upload-zone" id="uploadZone"
+                                    onclick="document.getElementById('upload-input').click()">
+                                    <input type="file" id="upload-input" accept="image/*" />
+                                    <div class="upload-icon">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                                            width="36" height="36">
+                                            <path stroke-linecap="round" stroke-linejoin="round"
+                                                d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
+                                        </svg>
+                                    </div>
+                                    <div class="upload-title">Upload pediatric image</div>
+                                    <div class="upload-hint">Click or drag & drop</div>
+                                </div>
+                                <div class="image-preview-wrap" id="previewWrap">
+                                    <img id="previewImg" src="" alt="Preview" />
+                                    <div class="preview-overlay">
+                                        <span class="preview-ready-label">Image ready</span>
+                                        <button class="btn-clear" id="clearBtn">Remove</button>
+                                    </div>
+                                </div>
+                                <!-- Run Button -->
+                                <button class="btn-analyze" id="analyzeBtn" disabled onclick="runDiagnosis()">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                        width="18" height="18">
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                            d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.348a1.125 1.125 0 010 1.971l-11.54 6.347a1.125 1.125 0 01-1.667-.985V5.653z" />
+                                    </svg>
+                                    Run AI Diagnostic Analysis
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- RIGHT: Pipeline + Result -->
+                    <div class="diag-result-col">
+                        <div class="card" style="padding:0;overflow:hidden;margin-bottom:1.2rem;">
+                            <div class="card-panel-header">
+                                <div class="card-panel-title">Analysis Pipeline</div>
+                                <div class="card-panel-sub">7-stage deep learning pipeline</div>
+                            </div>
+                            <div style="padding:1.2rem;">
+                                <div class="diag-progress">
+                                    <div class="progress-label"><span>Progress</span><span id="progressPct"
+                                            class="progress-pct">0%</span></div>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" id="progressFill"></div>
+                                    </div>
+                                </div>
+                                <div class="pipeline-steps" id="pipelineSteps"></div>
+                            </div>
+                        </div>
+
+                        <!-- Result -->
+                        <div id="resultCard" class="result-card" style="display:none;">
+                            <div class="result-card-header">
+                                <div class="result-card-title">Diagnostic Report</div>
+                                <div class="result-timestamp" id="resultTimestamp"></div>
+                            </div>
+                            <!-- Primary verdict banner -->
+                            <div class="verdict-banner" id="verdictBanner"></div>
+                            <!-- Tabular status -->
+                            <div id="tabularStatusRow" style="margin-bottom:1rem;"></div>
+                            <!-- Confidence bars -->
+                            <div class="result-conf-title">Image Model — Class Confidence</div>
+                            <div id="confBars" style="margin-bottom:1rem;"></div>
+                            <!-- Recommendation -->
+                            <div class="result-recommendation" id="resultRecommendation"></div>
+                            <div class="result-actions">
+                                <button class="btn-result-action btn-result-primary" onclick="goTo('xai')">Grad-CAM
+                                    Heatmap</button>
+                                <button class="btn-result-action btn-result-secondary" onclick="goTo('coach')">Clinical
+                                    Assistant</button>
+                            </div>
+                        </div>
+
+                        <div id="resultIdle" class="card"
+                            style="padding:2.5rem;text-align:center;color:var(--text-muted);">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" width="48"
+                                height="48" style="opacity:0.2;margin-bottom:1rem;display:block;margin:0 auto 1rem;">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z" />
+                            </svg>
+                            <div style="font-size:0.85rem;">Fill patient details, upload an image, then click
+                                <strong>Run AI Diagnostic Analysis</strong>.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ─── XAI ─── -->
+            <div class="page-section" id="sec-xai">
+                <div class="page-header">
+                    <div>
+                        <div class="page-title">Grad-CAM Heatmaps</div>
+                        <div class="page-subtitle">Gradient-weighted Class Activation Mapping</div>
+                    </div>
+                    <div class="header-actions"><span class="tag tag-teal">XAI</span></div>
+                </div>
+                <div class="heatmap-grid">
+                    <div class="card" style="padding:1.5rem;">
+                        <div class="card-title" style="margin-bottom:1.2rem;">Original vs. Grad-CAM Overlay</div>
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+                            <div class="heatmap-canvas-wrap" id="origWrap">
+                                <div class="xai-placeholder" id="xaiPlaceholder"><svg viewBox="0 0 24 24" fill="none"
+                                        stroke="currentColor" stroke-width="1" width="48" height="48"
+                                        style="opacity:0.25;margin-bottom:0.8rem;">
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                            d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5z" />
+                                    </svg>
+                                    <div style="font-size:0.78rem;color:var(--text-muted)">Run scan first</div>
+                                </div>
+                                <div class="heatmap-label">Original</div>
+                            </div>
+                            <div class="heatmap-canvas-wrap" id="heatmapWrap" style="display:none;"><img
+                                    id="heatmapBaseImg" src="" alt="" /><canvas id="heatmapCanvas"></canvas>
+                                <div class="heatmap-label" style="color:var(--teal)">Grad-CAM</div>
+                            </div>
+                        </div>
+                        <div style="margin-top:1.2rem;">
+                            <div style="font-size:0.75rem;color:var(--text-secondary);margin-bottom:0.5rem;">Activation
+                                Scale</div>
+                            <div
+                                style="height:8px;border-radius:4px;background:linear-gradient(90deg,#000080,#00ffff,#00ff00,#ffff00,#ff0000);">
+                            </div>
+                            <div
+                                style="display:flex;justify-content:space-between;font-size:0.7rem;color:var(--text-muted);margin-top:0.3rem;">
+                                <span>Low</span><span>High</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-title" style="margin-bottom:1.2rem;">Anatomical Region Annotations</div>
+                        <div class="annotation-list" id="annotationList"></div>
+                        <div class="divider"></div>
+                        <div class="card-title" style="font-size:0.88rem;margin-bottom:0.8rem;">Clinical Indicators
+                        </div>
+                        <div id="indicatorTags" style="display:flex;flex-wrap:wrap;gap:0.5rem;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ─── CLINICAL ASSISTANT ─── -->
+            <div class="page-section" id="sec-coach">
+                <div class="page-header">
+                    <div>
+                        <div class="page-title">Medical Assistant (RAG)</div>
+                        <div class="page-subtitle">WHO / UNICEF / USDA clinical knowledge base</div>
+                    </div>
+                    <div class="header-actions"><span class="tag tag-violet">RAG</span><span
+                            class="tag tag-teal">Evidence-Based</span></div>
+                </div>
+                <div class="chat-wrap">
+                    <div class="chat-header">
+                        <div class="chat-avatar-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="1.5" width="18" height="18">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M9.75 3.104v5.714a2.25 2.25 0 01-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 014.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19.8 15.3" />
+                            </svg></div>
+                        <div>
+                            <div class="chat-name">NutriSight Medical Assistant</div>
+                            <div class="chat-status"><span class="status-dot"></span><span>Online</span></div>
+                        </div>
+                        <div class="rag-badge">RAG · WHO Guidelines</div>
+                    </div>
+                    <div class="quick-questions-wrap">
+                        <div class="quick-questions-title">Suggested Questions</div>
+                        <div class="quick-questions" id="quickQs"></div>
+                    </div>
+                    <div class="chat-messages" id="chatMessages"></div>
+                    <div class="chat-input-row">
+                        <textarea class="chat-input" id="chatInput" rows="1"
+                            placeholder="Ask about malnutrition, treatment, guidelines..."></textarea>
+                        <button class="btn-send" id="sendBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" width="18" height="18">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5" />
+                            </svg></button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ─── PATIENT RECORDS ─── -->
+            <div class="page-section" id="sec-records">
+                <div class="page-header">
+                    <div>
+                        <div class="page-title">Patient Records</div>
+                        <div class="page-subtitle">Session records — HL7 FHIR R4</div>
+                    </div>
+                    <div class="header-actions"><span class="tag tag-violet">FHIR R4</span></div>
+                </div>
+                <div class="records-toolbar">
+                    <div class="search-box"><svg class="search-icon" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="1.8" width="16" height="16">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 15.803a7.5 7.5 0 0010.607 10.607z" />
+                        </svg><input type="text" placeholder="Search name or location..." id="patientSearch" /></div>
+                    <button class="btn-fhir">Export FHIR</button>
+                    <button class="btn-new-patient" onclick="goTo('diagnostic')">+ New Screening</button>
+                </div>
+                <div class="card" style="padding:0;overflow:hidden;">
+                    <table class="patient-table">
+                        <thead>
+                            <tr>
+                                <th>Patient</th>
+                                <th>Age</th>
+                                <th>Sex</th>
+                                <th>Location</th>
+                                <th>Status</th>
+                                <th>Image Result</th>
+                                <th>Assessed</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="patientTbody"></tbody>
+                    </table>
+                    <div id="recordsEmpty" class="empty-state" style="padding:3rem;">No records yet. Run a diagnostic
+                        screening to add patients.</div>
+                </div>
+            </div>
+
+            <!-- ─── REFERRAL ─── -->
+            <div class="page-section" id="sec-referral">
+                <div class="page-header">
+                    <div>
+                        <div class="page-title">Referral Network</div>
+                        <div class="page-subtitle">Nearest clinics, NGOs &amp; government health centres</div>
+                    </div>
+                    <div class="header-actions"><span class="tag tag-teal">Telangana</span></div>
+                </div>
+                <div class="referral-grid">
+                    <div class="map-container" id="mapContainer">
+                        <div id="mapPins"></div>
+                        <div class="map-label">Telangana · Referral Network</div>
+                    </div>
+                    <div>
+                        <div class="card-title" style="margin-bottom:1rem;">Healthcare Facilities</div>
+                        <div class="clinic-list" id="clinicList"></div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+    <script src="app.js"></script>
+</body>
+
+</html>
